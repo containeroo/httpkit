@@ -15,3 +15,11 @@ if writer.Status >= http.StatusInternalServerError {
 `WriteJSON` and `WriteXML` set their content types. `StatusWriter` records the first final
 HTTP status and preserves support for `http.ResponseController`. `IsLocalPath` validates a
 root-relative redirect target before your application uses it.
+
+`IsSuccessfulStatus` reports whether an HTTP status code is in the inclusive range 200–299.
+
+```go
+if !response.IsSuccessfulStatus(resp.StatusCode) {
+    // handle unsuccessful HTTP response
+}
+```

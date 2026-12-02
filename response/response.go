@@ -30,6 +30,11 @@ func WriteXML(w http.ResponseWriter, status int, value any) error {
 	return err
 }
 
+// IsSuccessfulStatus reports whether the HTTP status code is in the 2xx range.
+func IsSuccessfulStatus(status int) bool {
+	return status >= http.StatusOK && status < http.StatusMultipleChoices
+}
+
 // IsLocalPath reports whether value is safe to use as a root-relative redirect.
 func IsLocalPath(value string) bool {
 	if !strings.HasPrefix(value, "/") || strings.HasPrefix(value, "//") {

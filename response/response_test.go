@@ -31,6 +31,34 @@ func TestWriteXML(t *testing.T) {
 	assert.Contains(t, response.Body.String(), "<value>example</value>")
 }
 
+func TestIsSuccessfulStatus(t *testing.T) {
+	t.Parallel()
+
+	t.Run("rejects_status_below_success_range", func(t *testing.T) {
+		t.Parallel()
+
+		assert.False(t, IsSuccessfulStatus(http.StatusOK-1))
+	})
+
+	t.Run("accepts_first_success_status", func(t *testing.T) {
+		t.Parallel()
+
+		assert.True(t, IsSuccessfulStatus(http.StatusOK))
+	})
+
+	t.Run("accepts_last_success_status", func(t *testing.T) {
+		t.Parallel()
+
+		assert.True(t, IsSuccessfulStatus(http.StatusMultipleChoices-1))
+	})
+
+	t.Run("rejects_first_redirection_status", func(t *testing.T) {
+		t.Parallel()
+
+		assert.False(t, IsSuccessfulStatus(http.StatusMultipleChoices))
+	})
+}
+
 func TestIsLocalPath(t *testing.T) {
 	t.Parallel()
 	assert.True(t, IsLocalPath("/pages/start?search=hello#section"))
