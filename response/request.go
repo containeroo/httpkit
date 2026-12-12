@@ -9,6 +9,7 @@ import (
 
 // RequestWriter records response status and failure correlation for request diagnostics.
 type RequestWriter struct {
+	// ResponseWriter forwards responses to the underlying transport.
 	http.ResponseWriter
 	// Status is the first final response status, or zero before commit.
 	Status int
@@ -28,12 +29,12 @@ func NewRequestWriter(w http.ResponseWriter, r *http.Request) *RequestWriter {
 // Unwrap provides access to the underlying writer for response controllers.
 func (w *RequestWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
-// WriteHeader records the first final HTTP status.
+// WriteHeader records the first final HTTP status, including a protocol switch.
 func (w *RequestWriter) WriteHeader(status int) {
 	if w.Status != 0 {
 		return
 	}
-	if status >= http.StatusOK {
+	if status >= http.StatusOK || status == http.StatusSwitchingProtocols {
 		w.Status = status
 	}
 	w.ResponseWriter.WriteHeader(status)
