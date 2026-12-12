@@ -4,15 +4,42 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 )
 
-// SecurityHeaders adds the supplied response headers to every response.
+// securityHeader identifies a response header and its range in the flattened values.
+type securityHeader struct {
+	// name is the header map key.
+	name string
+	// start is the first value's offset.
+	start int
+	// end is the exclusive end of the values.
+	end int
+}
+
+// SecurityHeaders adds a snapshot of the supplied response headers to every response.
 func SecurityHeaders(headers http.Header) Middleware {
+	fields := make([]securityHeader, 0, len(headers))
+	var values []string
+	for name, entries := range headers {
+		start := len(values)
+		values = append(values, entries...)
+		fields = append(fields, securityHeader{name: name, start: start, end: len(values)})
+	}
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			for name, values := range headers {
-				w.Header()[name] = append([]string(nil), values...)
+			header := w.Header()
+			// Every response owns one backing array. Cap each slice at its end so
+			// downstream appends cannot overwrite the following header's values.
+			owned := slices.Clone(values)
+			for _, field := range fields {
+				if field.start == field.end {
+					header[field.name] = nil
+					continue
+				}
+				header[field.name] = owned[field.start:field.end:field.end]
 			}
 			next.ServeHTTP(w, r)
 		})
