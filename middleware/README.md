@@ -17,3 +17,9 @@ handler := middleware.Chain(app,
 Middleware executes in declaration order. `RecoverPanics` delegates the error response
 to your application; `RejectCrossOriginWrites` delegates rejected-request responses too.
 This preserves each service's response contract.
+
+`Methods` restricts requests to explicitly allowed HTTP methods, returning 405 with an `Allow` header for other methods. HEAD is not implicitly allowed by GET.
+
+```go
+handler := middleware.Methods(http.MethodGet, http.MethodPost)(app)
+```
