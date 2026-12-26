@@ -18,8 +18,8 @@ Middleware executes in declaration order. `RecoverPanics` delegates the error re
 to your application; `RejectCrossOriginWrites` delegates rejected-request responses too.
 This preserves each service's response contract.
 
-`Methods` restricts requests to explicitly allowed HTTP methods, returning 405 with an `Allow` header for other methods. HEAD is not implicitly allowed by GET.
+`Methods` restricts requests to explicitly allowed HTTP methods, returning 405 with an `Allow` header for other methods. List HEAD explicitly if the handler should accept it.
 
 ```go
-handler := middleware.Methods(http.MethodGet, http.MethodPost)(app)
+handler := middleware.Methods(app, http.MethodGet, http.MethodPost)
 ```
